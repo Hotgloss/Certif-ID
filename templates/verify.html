@@ -1,0 +1,114 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<main style="display: flex; flex-direction: column; align-items: center; padding-top: 100px; padding-bottom: 50px;">
+    <div class="verify-container" style="background: white; width: 90%; max-width: 550px; padding: 40px; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.04); text-align: center;">
+        
+        <h2 style="margin-bottom: 8px; font-weight: 700; color: #1E293B;">Audit de Confiance</h2>
+        <p style="color: #64748B; font-size: 0.9rem; margin-bottom: 30px;">Vérification instantanée des titres cryptographiques.</p>
+
+        <div class="scanner-visual" id="visual-box" style="width: 100%; height: 180px; background: #0F172A; border-radius: 16px; margin-bottom: 30px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+            <div class="grid-bg" style="position: absolute; width: 100%; height: 100%; background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 20px 20px;"></div>
+            
+            <div id="laser" style="position: absolute; width: 100%; height: 4px; background: rgba(239, 68, 68, 0.6); box-shadow: 0 0 15px 2px #EF4444; top: 0; display: none; animation: scan 2.5s infinite ease-in-out;"></div>
+            
+            <div class="status-text" id="status-display" style="color: #94A3B8; font-family: monospace; font-size: 0.85rem; z-index: 10;">EN ATTENTE DE SCAN...</div>
+        </div>
+
+        <style>
+            @keyframes scan {
+                0% { top: 0; }
+                50% { top: 95%; }
+                100% { top: 0; }
+            }
+            @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        </style>
+
+        <div style="margin-bottom: 20px; text-align: left;">
+            <label style="font-size: 0.75rem; font-weight: 700; color: #64748B; margin-bottom: 8px; display: block; text-transform: uppercase;">Identifiant Citoyen (CID)</label>
+            <input type="text" id="candidate-id" placeholder="Collez le CID ici (ex: CID-237-XXXX)" 
+                   style="width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #E2E8F0; background: #F8FAFC; font-size: 1rem; box-sizing: border-box; font-family: monospace;">
+        </div>
+
+        <button onclick="simulateScan()" style="width: 100%; background: #334155; color: white; border: none; padding: 16px; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+            Lancer l'audit de confiance
+        </button>
+
+        <div id="result-panel" style="margin-top: 25px; padding: 20px; border-radius: 16px; display: none; text-align: left; animation: fadeIn 0.4s ease;">
+            </div>
+    </div>
+</main>
+
+
+
+<script>
+    function simulateScan() {
+        const cid = document.getElementById('candidate-id').value;
+        const laser = document.getElementById('laser');
+        const status = document.getElementById('status-display');
+        const panel = document.getElementById('result-panel');
+
+        if (!cid) {
+            alert("Veuillez entrer un ID valide.");
+            return;
+        }
+
+        panel.style.display = "none";
+        laser.style.display = "block";
+        status.innerHTML = "INTERROGATION DU REGISTRE...";
+
+        setTimeout(() => { status.innerHTML = "VALIDATION DE LA CLÉ PUBLIQUE..."; }, 1000);
+        setTimeout(() => { status.innerHTML = "VÉRIFICATION DES DOCUMENTS..."; }, 2000);
+
+        setTimeout(() => {
+            laser.style.display = "none";
+            
+            // Simulation de la logique
+            const isValidFormat = cid.startsWith("CID-237");
+            const hasDocuments = cid.length > 12; // Simulation : si l'ID est long, il a des docs
+
+            if (isValidFormat && hasDocuments) {
+                // CAS 1 : EXISTE + DOCUMENTS
+                status.innerHTML = "AUDIT TERMINÉ : SUCCÈS";
+                panel.style.background = "#F0FDF4";
+                panel.style.border = "1px solid #BBF7D0";
+                panel.innerHTML = `
+                    <div style="color: #15803d; font-weight: 700;">✅ CITOYEN RECONNU & TITRES VÉRIFIÉS</div>
+                    <p style="font-size: 0.85rem; margin: 10px 0; color: #166534;">Le porteur possède des documents authentifiés conformes.</p>
+                    <div style="font-family: monospace; font-size: 0.7rem; background: rgba(0,0,0,0.03); padding: 10px; border-radius: 8px; margin-top: 15px; color: #475569;">
+                        > Status: Active Wallet<br>
+                        > Records: 3 Verified Items<br>
+                        > Registry: Ledger-Alpha-01
+                    </div>
+                `;
+            } 
+            else if (isValidFormat && !hasDocuments) {
+                // CAS 2 : EXISTE MAIS VIDE (Ton besoin)
+                status.innerHTML = "AUDIT TERMINÉ : INFO";
+                panel.style.background = "#FFFBEB";
+                panel.style.border = "1px solid #FDE68A";
+                panel.innerHTML = `
+                    <div style="color: #92400E; font-weight: 700;">⚠️ CITOYEN EXISTANT - DOSSIER VIDE</div>
+                    <p style="font-size: 0.85rem; margin: 10px 0; color: #B45309;">L'identifiant est valide et enregistré, mais aucun document n'est associé à ce compte pour le moment.</p>
+                    <div style="font-family: monospace; font-size: 0.7rem; background: rgba(0,0,0,0.03); padding: 10px; border-radius: 8px; margin-top: 15px; color: #78350F;">
+                        > Status: Active Wallet<br>
+                        > Records: 0 Items found<br>
+                        > Last_Sync: Today
+                    </div>
+                `;
+            }
+            else {
+                // CAS 3 : INCONNU
+                status.innerHTML = "AUDIT TERMINÉ : ÉCHEC";
+                panel.style.background = "#FEF2F2";
+                panel.style.border = "1px solid #FECACA";
+                panel.innerHTML = `
+                    <div style="color: #B91C1C; font-weight: 700;">❌ IDENTIFIANT INCONNU</div>
+                    <p style="font-size: 0.85rem; margin: 10px 0; color: #991B1B;">Cet identifiant ne figure pas dans le registre Certif-ID.</p>
+                `;
+            }
+            panel.style.display = "block";
+        }, 3000);
+    }
+</script>
+{% endblock %}

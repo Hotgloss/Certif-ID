@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<main>
+    <section class="hero-section" style="text-align: center; padding-top: 100px;">
+        <h1 style="font-size: 3.5rem; color: #1E293B; margin-bottom: 20px;">
+            Certif-ID : Votre héritage numérique, sécurisé.
+        </h1>
+        <p class="subtitle" style="font-size: 1.2rem; color: #64748B; max-width: 600px; margin: 0 auto 40px;">
+            Une identité souveraine qui vous appartient totalement. Vos diplômes et acquis, infalsifiables et accessibles partout.
+        </p>
+        
+        <form action="/generate_id" method="POST">
+            <button type="submit" class="btn-primary" style="background-color: #10B981; color: white; padding: 16px 32px; border-radius: 50px; border: none; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 10px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                Créer mon Identité Numérique
+            </button>
+        </form>
+    </section>
+
+    {% if user_id %}
+    <div class="id-card-container" style="display: flex; justify-content: center; margin-top: 50px;">
+        <div class="id-card" style="background: white; padding: 25px; border-radius: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 1px solid #E2E8F0; width: 350px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <span style="font-size: 0.7rem; font-weight: 700; color: #64748B; text-transform: uppercase;">Identifiant Souverain</span>
+                    <div id="userIdText" style="font-size: 1.2rem; font-weight: 700; font-family: monospace; color: #1E293B;">{{ user_id }}</div>
+                </div>
+                <button onclick="copyId()" id="copyButton" style="background: #1E293B; color: white; border: none; padding: 5px 10px; border-radius: 8px; font-size: 0.7rem; cursor: pointer;">Copier</button>
+            </div>
+            <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.75rem; font-weight: 600; color: #10B981;">✅ CERTIFIÉ</span>
+                <span style="font-size: 0.7rem; color: #64748B;">Protocole Certif-ID</span>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</main>
+
+<script>
+    function copyId() {
+        const idText = document.getElementById('userIdText').innerText;
+        const btn = document.getElementById('copyButton');
+        navigator.clipboard.writeText(idText).then(() => {
+            btn.innerText = 'Copié !';
+            btn.style.background = '#10B981';
+            setTimeout(() => {
+                btn.innerText = 'Copier';
+                btn.style.background = '#1E293B';
+            }, 2000);
+        });
+    }
+</script>
+{% endblock %}

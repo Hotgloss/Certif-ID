@@ -1,0 +1,111 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<style>
+    /* Styles spécifiques au dashboard pour ne pas surcharger le CSS global */
+    .dashboard-container {
+        max-width: 1100px;
+        margin: 100px auto 40px;
+        display: grid;
+        grid-template-columns: 1fr 350px;
+        gap: 30px;
+        padding: 20px;
+    }
+
+    .welcome-header {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .user-badge {
+        background: #E0F2FE;
+        color: #0369A1;
+        padding: 8px 18px;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        border: 1px solid #BAE6FD;
+    }
+
+    .doc-card {
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        border-left: 6px solid #10B981;
+        margin-bottom: 15px;
+        transition: transform 0.2s;
+    }
+
+    .doc-card:hover { transform: translateX(5px); }
+
+    .qr-card {
+        background: white;
+        padding: 30px;
+        border-radius: 24px;
+        text-align: center;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        height: fit-content;
+        position: sticky;
+        top: 100px;
+    }
+
+    @media (max-width: 900px) {
+        .dashboard-container { grid-template-columns: 1fr; }
+        .qr-card { position: static; }
+    }
+</style>
+
+<div class="dashboard-container">
+    <div class="welcome-header">
+        <h1 style="font-size: 1.8rem; font-weight: 700;">Mon Portefeuille</h1>
+        <div class="user-badge">ID : {{ user_id }}</div>
+    </div>
+
+    <section class="docs-area">
+        <h2 style="font-size: 1rem; color: #64748B; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 0.05em;">Titres et Certifications</h2>
+        
+        <div class="docs-grid">
+            {% for doc in docs %}
+            <div class="doc-card" style="border-left-color: {% if doc.type == 'Diplôme Académique' %}#3498db{% elif doc.type == 'Acte de Naissance' %}#f1c40f{% else %}#10B981{% endif %};">
+                <div class="doc-info">
+                    <h3 style="margin: 0; font-size: 1.1rem; font-weight: 600;">{{ doc.type }}</h3>
+                    <p style="margin: 5px 0; color: #64748B; font-size: 0.9rem;">{{ doc.detail }}</p>
+                    <span style="font-family: monospace; font-size: 0.75rem; color: #94A3B8;">Preuve SHA-256 : {{ doc.proof[:12] }}...</span>
+                </div>
+                <div style="background: #D1FAE5; color: #065F46; font-size: 0.75rem; padding: 6px 12px; border-radius: 20px; font-weight: 600;">
+                    ✅ Authentifié
+                </div>
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 60px; background: white; border-radius: 24px;">
+                <div style="font-size: 4rem; margin-bottom: 20px; opacity: 0.5;">📂</div>
+                <p style="font-weight: 600; margin-bottom: 5px;">Aucun titre certifié pour le moment</p>
+                <p style="color: #64748B; font-size: 0.9rem;">Les documents émis par les autorités apparaîtront ici.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <aside>
+        <div class="qr-card">
+            <p style="font-weight: 700; margin-bottom: 5px;">Ma Carte d'Accès</p>
+            <p style="color: #64748B; font-size: 0.8rem; margin-bottom: 20px;">Présentez ce code pour vérification</p>
+            
+            <img src="https://chart.googleapis.com/chart?chs=200x200&cht=qr&chl={{ user_id }}&choe=UTF-8" 
+                 alt="QR Code ID" 
+                 style="width: 180px; height: 180px; margin-bottom: 20px; border: 8px solid #F8FAFC; border-radius: 12px;">
+            
+            <div style="background: #F1F5F9; padding: 12px; border-radius: 10px; font-family: monospace; font-size: 0.85rem; color: #475569;">
+                {{ user_id }}
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}
